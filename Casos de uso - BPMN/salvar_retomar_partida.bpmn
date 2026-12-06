@@ -1,0 +1,762 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Partida" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_Partida">
+    <bpmn:participant id="Participant_Sistema" name="Sistema de Registro para Jogos de Tabuleiro" processRef="Process_Sistema" />
+    <bpmn:participant id="Participant_Convidado" name="Convidado (Sem Conta)" processRef="Process_Convidado" />
+    <bpmn:messageFlow id="MsgFlow_1" name="Link de convite" sourceRef="Event_EnviarLink" targetRef="StartEvent_Convidado" />
+    <bpmn:messageFlow id="MsgFlow_2" name="Nome e e-mail" sourceRef="Event_EnviarDadosConvidado" targetRef="Event_ReceberDadosConvidado" />
+    <bpmn:messageFlow id="MsgFlow_3" name="Estado do convidado" sourceRef="Event_EnviarEstadoConvidado" targetRef="Task_SalvarPartida" />
+    <bpmn:messageFlow id="MsgFlow_4" name="Dados sigilosos por e-mail" sourceRef="Event_EnviarEmailSigiloso" targetRef="Event_ReceberEmailConvidado" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Sistema" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Sistema">
+      <bpmn:lane id="Lane_Criador" name="Criador da Partida">
+        <bpmn:flowNodeRef>StartEvent_Inicio</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SelecionarJogo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegistrarMesa</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_InclDiv</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AdicionarUsuarios</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_GerarLink</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_EnviarLink</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegistrarCriador</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SigiloCriador</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_VisualizarApp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AtualizarAndamento</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ExclEncerrar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EncerrarPartida</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Participante" name="Usuário Participante">
+        <bpmn:flowNodeRef>Event_ConviteApp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegistrarParticipante</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SigiloParticipante</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistema" name="Sistema (Aplicativo e Backend)">
+        <bpmn:flowNodeRef>Task_CarregarEstrutura</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParDiv1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_InclJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_ReceberDadosConvidado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_NotificarApp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParJoin1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SalvarPartida</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Eventos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_TimerAbandono</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Arquivada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_SolicitacaoRetomada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParDiv2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_LiberarApp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_EnviarEmailSigiloso</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParJoin2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RemoverLista</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegistrarHistorico</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Encerrada</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_SigiloCriador" targetRef="Gateway_ParJoin1" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Task_SigiloParticipante" targetRef="Gateway_ParJoin1" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Event_EnviarLink" targetRef="Event_ReceberDadosConvidado" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Event_ReceberDadosConvidado" targetRef="Gateway_InclJoin" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Event_NotificarApp" targetRef="Gateway_InclJoin" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Gateway_ParDiv1" targetRef="Event_ConviteApp" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Gateway_ParDiv1" targetRef="Task_RegistrarCriador" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Gateway_InclJoin" targetRef="Gateway_ParDiv1" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_GerarLink" targetRef="Event_EnviarLink" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_AdicionarUsuarios" targetRef="Event_NotificarApp" />
+    <bpmn:sequenceFlow id="Flow_8" name="Há convidados sem conta" sourceRef="Gateway_InclDiv" targetRef="Task_GerarLink" />
+    <bpmn:sequenceFlow id="Flow_5" name="Há usuários com conta" sourceRef="Gateway_InclDiv" targetRef="Task_AdicionarUsuarios" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_RegistrarMesa" targetRef="Gateway_InclDiv" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_CarregarEstrutura" targetRef="Task_RegistrarMesa" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_SelecionarJogo" targetRef="Task_CarregarEstrutura" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_Inicio" targetRef="Task_SelecionarJogo" />
+    <bpmn:intermediateThrowEvent id="Event_NotificarApp" name="Notificar usuário no app">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="Event_ReceberDadosConvidado" name="Dados do convidado recebidos">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="Event_EnviarLink" name="Enviar link ao convidado">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:inclusiveGateway id="Gateway_InclJoin">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:parallelGateway id="Gateway_ParDiv1">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Task_GerarLink" name="Gerar link de convite">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_AdicionarUsuarios" name="Adicionar usuários pelo nome de usuário">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:inclusiveGateway id="Gateway_InclDiv" name="Tipos de participantes?">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:userTask id="Task_RegistrarMesa" name="Registrar informações gerais da mesa">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_CarregarEstrutura" name="Carregar estrutura do jogo">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_SelecionarJogo" name="Selecionar jogo">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:startEvent id="StartEvent_Inicio" name="Desejo de salvar partida">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_RegistrarCriador" name="Registrar pontuação, cartas e recursos">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_SigiloCriador" name="Marcar informações como sigilosas">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Event_ConviteApp" name="Convite recebido no app">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="Task_RegistrarParticipante" name="Registrar pontuação, cartas e recursos">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_SigiloParticipante" name="Marcar informações como sigilosas">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_RegistrarCriador" targetRef="Task_SigiloCriador" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Event_ConviteApp" targetRef="Task_RegistrarParticipante" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Task_RegistrarParticipante" targetRef="Task_SigiloParticipante" />
+    <bpmn:parallelGateway id="Gateway_ParJoin1">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:serviceTask id="Task_SalvarPartida" name="Salvar partida na lista de em andamento">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:incoming>Flow_PausarNovamente</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:eventBasedGateway id="Gateway_Eventos">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Event_TimerAbandono" name="Tempo limite atingido">
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+      <bpmn:timerEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="EndEvent_Arquivada" name="Partida arquivada sem conclusão">
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:intermediateCatchEvent id="Event_SolicitacaoRetomada" name="Solicitação de retomada recebida">
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:parallelGateway id="Gateway_ParDiv2">
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+      <bpmn:outgoing>Flow_29</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:serviceTask id="Task_LiberarApp" name="Liberar visualização no aplicativo">
+      <bpmn:incoming>Flow_26</bpmn:incoming>
+      <bpmn:outgoing>Flow_27</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_VisualizarApp" name="Visualizar informações no app">
+      <bpmn:incoming>Flow_27</bpmn:incoming>
+      <bpmn:outgoing>Flow_28</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateThrowEvent id="Event_EnviarEmailSigiloso" name="Enviar dados sigilosos por e-mail">
+      <bpmn:incoming>Flow_29</bpmn:incoming>
+      <bpmn:outgoing>Flow_30</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:parallelGateway id="Gateway_ParJoin2">
+      <bpmn:incoming>Flow_28</bpmn:incoming>
+      <bpmn:incoming>Flow_30</bpmn:incoming>
+      <bpmn:outgoing>Flow_31</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Task_AtualizarAndamento" name="Atualizar andamento da partida">
+      <bpmn:incoming>Flow_31</bpmn:incoming>
+      <bpmn:outgoing>Flow_32</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_ExclEncerrar" name="Partida concluída?" default="Flow_EncerrarSim">
+      <bpmn:incoming>Flow_32</bpmn:incoming>
+      <bpmn:outgoing>Flow_PausarNovamente</bpmn:outgoing>
+      <bpmn:outgoing>Flow_EncerrarSim</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_EncerrarPartida" name="Encerrar partida e informar resultado">
+      <bpmn:incoming>Flow_EncerrarSim</bpmn:incoming>
+      <bpmn:outgoing>Flow_33</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_RemoverLista" name="Remover da lista de em andamento">
+      <bpmn:incoming>Flow_33</bpmn:incoming>
+      <bpmn:outgoing>Flow_34</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_RegistrarHistorico" name="Registrar partida no histórico">
+      <bpmn:incoming>Flow_34</bpmn:incoming>
+      <bpmn:outgoing>Flow_35</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Encerrada" name="Partida encerrada e registrada">
+      <bpmn:incoming>Flow_35</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="Gateway_ParJoin1" targetRef="Task_SalvarPartida" />
+    <bpmn:sequenceFlow id="Flow_PausarNovamente" name="Não (pausar novamente)" sourceRef="Gateway_ExclEncerrar" targetRef="Task_SalvarPartida" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Task_SalvarPartida" targetRef="Gateway_Eventos" />
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="Gateway_Eventos" targetRef="Event_TimerAbandono" />
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="Gateway_Eventos" targetRef="Event_SolicitacaoRetomada" />
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="Event_TimerAbandono" targetRef="EndEvent_Arquivada" />
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="Event_SolicitacaoRetomada" targetRef="Gateway_ParDiv2" />
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="Gateway_ParDiv2" targetRef="Task_LiberarApp" />
+    <bpmn:sequenceFlow id="Flow_29" sourceRef="Gateway_ParDiv2" targetRef="Event_EnviarEmailSigiloso" />
+    <bpmn:sequenceFlow id="Flow_27" sourceRef="Task_LiberarApp" targetRef="Task_VisualizarApp" />
+    <bpmn:sequenceFlow id="Flow_28" sourceRef="Task_VisualizarApp" targetRef="Gateway_ParJoin2" />
+    <bpmn:sequenceFlow id="Flow_30" sourceRef="Event_EnviarEmailSigiloso" targetRef="Gateway_ParJoin2" />
+    <bpmn:sequenceFlow id="Flow_31" sourceRef="Gateway_ParJoin2" targetRef="Task_AtualizarAndamento" />
+    <bpmn:sequenceFlow id="Flow_32" sourceRef="Task_AtualizarAndamento" targetRef="Gateway_ExclEncerrar" />
+    <bpmn:sequenceFlow id="Flow_EncerrarSim" name="Sim (encerrar)" sourceRef="Gateway_ExclEncerrar" targetRef="Task_EncerrarPartida" />
+    <bpmn:sequenceFlow id="Flow_33" sourceRef="Task_EncerrarPartida" targetRef="Task_RemoverLista" />
+    <bpmn:sequenceFlow id="Flow_34" sourceRef="Task_RemoverLista" targetRef="Task_RegistrarHistorico" />
+    <bpmn:sequenceFlow id="Flow_35" sourceRef="Task_RegistrarHistorico" targetRef="EndEvent_Encerrada" />
+  </bpmn:process>
+  <bpmn:process id="Process_Convidado" isExecutable="false">
+    <bpmn:sequenceFlow id="Flow_P2_9" sourceRef="Task_ConsultarEmail" targetRef="EndEvent_Convidado" />
+    <bpmn:sequenceFlow id="Flow_P2_8" sourceRef="Event_ReceberEmailConvidado" targetRef="Task_ConsultarEmail" />
+    <bpmn:sequenceFlow id="Flow_P2_7" sourceRef="Event_EnviarEstadoConvidado" targetRef="Event_ReceberEmailConvidado" />
+    <bpmn:sequenceFlow id="Flow_P2_6" sourceRef="Task_SigiloConvidado" targetRef="Event_EnviarEstadoConvidado" />
+    <bpmn:sequenceFlow id="Flow_P2_5" sourceRef="Task_RegistrarConvidado" targetRef="Task_SigiloConvidado" />
+    <bpmn:sequenceFlow id="Flow_P2_4" sourceRef="Event_EnviarDadosConvidado" targetRef="Task_RegistrarConvidado" />
+    <bpmn:sequenceFlow id="Flow_P2_3" sourceRef="Task_InformarDados" targetRef="Event_EnviarDadosConvidado" />
+    <bpmn:sequenceFlow id="Flow_P2_2" sourceRef="Task_AcessarLink" targetRef="Task_InformarDados" />
+    <bpmn:sequenceFlow id="Flow_P2_1" sourceRef="StartEvent_Convidado" targetRef="Task_AcessarLink" />
+    <bpmn:endEvent id="EndEvent_Convidado" name="Fim da interação do convidado">
+      <bpmn:incoming>Flow_P2_9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_ConsultarEmail" name="Consultar informações por e-mail">
+      <bpmn:incoming>Flow_P2_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Event_ReceberEmailConvidado" name="E-mail com dados recebido">
+      <bpmn:incoming>Flow_P2_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_8</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateThrowEvent id="Event_EnviarEstadoConvidado" name="Enviar estado do convidado">
+      <bpmn:incoming>Flow_P2_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_7</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:userTask id="Task_SigiloConvidado" name="Marcar informações como sigilosas">
+      <bpmn:incoming>Flow_P2_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_RegistrarConvidado" name="Registrar pontuação, cartas e recursos">
+      <bpmn:incoming>Flow_P2_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateThrowEvent id="Event_EnviarDadosConvidado" name="Enviar cadastro de convidado">
+      <bpmn:incoming>Flow_P2_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_4</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:userTask id="Task_InformarDados" name="Informar nome e e-mail">
+      <bpmn:incoming>Flow_P2_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_AcessarLink" name="Acessar link de partida">
+      <bpmn:incoming>Flow_P2_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_P2_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:startEvent id="StartEvent_Convidado" name="Link de convite recebido">
+      <bpmn:outgoing>Flow_P2_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:startEvent>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Partida">
+    <bpmndi:BPMNPlane id="BPMNPlane_Partida" bpmnElement="Collaboration_Partida">
+      <bpmndi:BPMNShape id="Participant_Sistema_di" bpmnElement="Participant_Sistema" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="3070" height="720" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistema_di" bpmnElement="Lane_Sistema" isHorizontal="true">
+        <dc:Bounds x="180" y="520" width="3040" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Participante_di" bpmnElement="Lane_Participante" isHorizontal="true">
+        <dc:Bounds x="180" y="320" width="3040" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Criador_di" bpmnElement="Lane_Criador" isHorizontal="true">
+        <dc:Bounds x="180" y="80" width="3040" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Inicio_di" bpmnElement="StartEvent_Inicio">
+        <dc:Bounds x="230" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="207" y="218" width="82" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SelecionarJogo_di" bpmnElement="Task_SelecionarJogo">
+        <dc:Bounds x="320" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CarregarEstrutura_di" bpmnElement="Task_CarregarEstrutura">
+        <dc:Bounds x="460" y="620" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegistrarMesa_di" bpmnElement="Task_RegistrarMesa">
+        <dc:Bounds x="600" y="160" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_InclDiv_di" bpmnElement="Gateway_InclDiv">
+        <dc:Bounds x="760" y="175" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="750" y="230" width="69" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AdicionarUsuarios_di" bpmnElement="Task_AdicionarUsuarios">
+        <dc:Bounds x="945" y="210" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GerarLink_di" bpmnElement="Task_GerarLink">
+        <dc:Bounds x="945" y="100" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParDiv1_di" bpmnElement="Gateway_ParDiv1">
+        <dc:Bounds x="1330" y="635" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_InclJoin_di" bpmnElement="Gateway_InclJoin">
+        <dc:Bounds x="1255" y="635" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_EnviarLink_di" bpmnElement="Event_EnviarLink">
+        <dc:Bounds x="1132" y="122" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1116" y="84.5" width="67" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ReceberDadosConvidado_di" bpmnElement="Event_ReceberDadosConvidado">
+        <dc:Bounds x="1182" y="702" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1120.5" y="700" width="51" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_NotificarApp_di" bpmnElement="Event_NotificarApp">
+        <dc:Bounds x="1262" y="552" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1240" y="586" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegistrarCriador_di" bpmnElement="Task_RegistrarCriador">
+        <dc:Bounds x="1505" y="100" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SigiloCriador_di" bpmnElement="Task_SigiloCriador">
+        <dc:Bounds x="1655" y="100" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ConviteApp_di" bpmnElement="Event_ConviteApp">
+        <dc:Bounds x="1432" y="402" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1409" y="438" width="83" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegistrarParticipante_di" bpmnElement="Task_RegistrarParticipante">
+        <dc:Bounds x="1505" y="380" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SigiloParticipante_di" bpmnElement="Task_SigiloParticipante">
+        <dc:Bounds x="1655" y="380" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParJoin1_di" bpmnElement="Gateway_ParJoin1">
+        <dc:Bounds x="1795" y="635" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SalvarPartida_di" bpmnElement="Task_SalvarPartida">
+        <dc:Bounds x="1885" y="620" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Eventos_di" bpmnElement="Gateway_Eventos">
+        <dc:Bounds x="2075" y="635" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_TimerAbandono_di" bpmnElement="Event_TimerAbandono">
+        <dc:Bounds x="2182" y="722" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2169" y="758" width="62" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Arquivada_di" bpmnElement="EndEvent_Arquivada">
+        <dc:Bounds x="2292" y="722" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2267" y="758" width="87" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_SolicitacaoRetomada_di" bpmnElement="Event_SolicitacaoRetomada">
+        <dc:Bounds x="2182" y="582" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2166" y="618" width="69" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParDiv2_di" bpmnElement="Gateway_ParDiv2">
+        <dc:Bounds x="2285" y="575" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LiberarApp_di" bpmnElement="Task_LiberarApp">
+        <dc:Bounds x="2410" y="540" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VisualizarApp_di" bpmnElement="Task_VisualizarApp">
+        <dc:Bounds x="2550" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_EnviarEmailSigiloso_di" bpmnElement="Event_EnviarEmailSigiloso">
+        <dc:Bounds x="2392" y="672" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2373" y="622" width="74" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParJoin2_di" bpmnElement="Gateway_ParJoin2">
+        <dc:Bounds x="2685" y="665" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AtualizarAndamento_di" bpmnElement="Task_AtualizarAndamento">
+        <dc:Bounds x="2780" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ExclEncerrar_di" bpmnElement="Gateway_ExclEncerrar" isMarkerVisible="true">
+        <dc:Bounds x="2925" y="175" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2923" y="225" width="54" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EncerrarPartida_di" bpmnElement="Task_EncerrarPartida">
+        <dc:Bounds x="3025" y="160" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RemoverLista_di" bpmnElement="Task_RemoverLista">
+        <dc:Bounds x="2865" y="650" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegistrarHistorico_di" bpmnElement="Task_RegistrarHistorico">
+        <dc:Bounds x="3015" y="650" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Encerrada_di" bpmnElement="EndEvent_Encerrada">
+        <dc:Bounds x="3152" y="672" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3126" y="708" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="266" y="200" />
+        <di:waypoint x="320" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="420" y="200" />
+        <di:waypoint x="440" y="200" />
+        <di:waypoint x="440" y="660" />
+        <di:waypoint x="460" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="560" y="660" />
+        <di:waypoint x="580" y="660" />
+        <di:waypoint x="580" y="200" />
+        <di:waypoint x="600" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="710" y="200" />
+        <di:waypoint x="760" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="810" y="200" />
+        <di:waypoint x="830" y="200" />
+        <di:waypoint x="830" y="250" />
+        <di:waypoint x="945" y="250" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="848" y="236" width="83" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="1055" y="250" />
+        <di:waypoint x="1280" y="250" />
+        <di:waypoint x="1280" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="1280" y="588" />
+        <di:waypoint x="1280" y="635" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="810" y="200" />
+        <di:waypoint x="830" y="200" />
+        <di:waypoint x="830" y="140" />
+        <di:waypoint x="945" y="140" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="853" y="126" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <di:waypoint x="1055" y="140" />
+        <di:waypoint x="1132" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="1170" y="140" />
+        <di:waypoint x="1200" y="140" />
+        <di:waypoint x="1200" y="702" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1218" y="720" />
+        <di:waypoint x="1280" y="720" />
+        <di:waypoint x="1280" y="685" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="1305" y="660" />
+        <di:waypoint x="1330" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="1380" y="660" />
+        <di:waypoint x="1400" y="660" />
+        <di:waypoint x="1400" y="140" />
+        <di:waypoint x="1505" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <di:waypoint x="1380" y="660" />
+        <di:waypoint x="1400" y="660" />
+        <di:waypoint x="1400" y="420" />
+        <di:waypoint x="1432" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <di:waypoint x="1765" y="420" />
+        <di:waypoint x="1780" y="420" />
+        <di:waypoint x="1780" y="660" />
+        <di:waypoint x="1795" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="1765" y="140" />
+        <di:waypoint x="1780" y="140" />
+        <di:waypoint x="1780" y="660" />
+        <di:waypoint x="1795" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="1615" y="140" />
+        <di:waypoint x="1655" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <di:waypoint x="1468" y="420" />
+        <di:waypoint x="1505" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <di:waypoint x="1615" y="420" />
+        <di:waypoint x="1655" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <di:waypoint x="1845" y="660" />
+        <di:waypoint x="1885" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PausarNovamente_di" bpmnElement="Flow_PausarNovamente">
+        <di:waypoint x="2950" y="175" />
+        <di:waypoint x="2950" y="90" />
+        <di:waypoint x="1940" y="90" />
+        <di:waypoint x="1940" y="620" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2919" y="106" width="61" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <di:waypoint x="1995" y="660" />
+        <di:waypoint x="2075" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22">
+        <di:waypoint x="2125" y="660" />
+        <di:waypoint x="2125" y="740" />
+        <di:waypoint x="2182" y="740" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24">
+        <di:waypoint x="2125" y="660" />
+        <di:waypoint x="2125" y="600" />
+        <di:waypoint x="2182" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23">
+        <di:waypoint x="2218" y="740" />
+        <di:waypoint x="2292" y="740" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_25_di" bpmnElement="Flow_25">
+        <di:waypoint x="2218" y="600" />
+        <di:waypoint x="2285" y="600" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_26_di" bpmnElement="Flow_26">
+        <di:waypoint x="2335" y="600" />
+        <di:waypoint x="2350" y="600" />
+        <di:waypoint x="2350" y="580" />
+        <di:waypoint x="2410" y="580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_29_di" bpmnElement="Flow_29">
+        <di:waypoint x="2335" y="600" />
+        <di:waypoint x="2350" y="600" />
+        <di:waypoint x="2350" y="690" />
+        <di:waypoint x="2392" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_27_di" bpmnElement="Flow_27">
+        <di:waypoint x="2510" y="580" />
+        <di:waypoint x="2530" y="580" />
+        <di:waypoint x="2530" y="200" />
+        <di:waypoint x="2550" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_28_di" bpmnElement="Flow_28">
+        <di:waypoint x="2650" y="200" />
+        <di:waypoint x="2670" y="200" />
+        <di:waypoint x="2670" y="690" />
+        <di:waypoint x="2685" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_30_di" bpmnElement="Flow_30">
+        <di:waypoint x="2428" y="690" />
+        <di:waypoint x="2685" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_31_di" bpmnElement="Flow_31">
+        <di:waypoint x="2735" y="690" />
+        <di:waypoint x="2750" y="690" />
+        <di:waypoint x="2750" y="200" />
+        <di:waypoint x="2780" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_32_di" bpmnElement="Flow_32">
+        <di:waypoint x="2880" y="200" />
+        <di:waypoint x="2925" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_EncerrarSim_di" bpmnElement="Flow_EncerrarSim">
+        <di:waypoint x="2975" y="200" />
+        <di:waypoint x="3025" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2965" y="175" width="71" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_33_di" bpmnElement="Flow_33">
+        <di:waypoint x="3135" y="200" />
+        <di:waypoint x="3170" y="200" />
+        <di:waypoint x="3170" y="445" />
+        <di:waypoint x="2840" y="445" />
+        <di:waypoint x="2840" y="690" />
+        <di:waypoint x="2865" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_34_di" bpmnElement="Flow_34">
+        <di:waypoint x="2975" y="690" />
+        <di:waypoint x="3015" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_35_di" bpmnElement="Flow_35">
+        <di:waypoint x="3125" y="690" />
+        <di:waypoint x="3152" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Convidado_di" bpmnElement="Participant_Convidado" isHorizontal="true">
+        <dc:Bounds x="150" y="840" width="3070" height="220" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Convidado_di" bpmnElement="StartEvent_Convidado">
+        <dc:Bounds x="1020" y="932" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1001" y="968" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AcessarLink_di" bpmnElement="Task_AcessarLink">
+        <dc:Bounds x="1100" y="910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_InformarDados_di" bpmnElement="Task_InformarDados">
+        <dc:Bounds x="1230" y="910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_EnviarDadosConvidado_di" bpmnElement="Event_EnviarDadosConvidado">
+        <dc:Bounds x="1360" y="932" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1340" y="968" width="77" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegistrarConvidado_di" bpmnElement="Task_RegistrarConvidado">
+        <dc:Bounds x="1505" y="910" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SigiloConvidado_di" bpmnElement="Task_SigiloConvidado">
+        <dc:Bounds x="1665" y="910" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_EnviarEstadoConvidado_di" bpmnElement="Event_EnviarEstadoConvidado">
+        <dc:Bounds x="1922" y="932" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1899" y="968" width="83" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_ReceberEmailConvidado_di" bpmnElement="Event_ReceberEmailConvidado">
+        <dc:Bounds x="2392" y="932" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2366" y="968" width="89" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ConsultarEmail_di" bpmnElement="Task_ConsultarEmail">
+        <dc:Bounds x="2480" y="910" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Convidado_di" bpmnElement="EndEvent_Convidado">
+        <dc:Bounds x="2642" y="932" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2619" y="968" width="82" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_P2_1_di" bpmnElement="Flow_P2_1">
+        <di:waypoint x="1056" y="950" />
+        <di:waypoint x="1100" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_2_di" bpmnElement="Flow_P2_2">
+        <di:waypoint x="1200" y="950" />
+        <di:waypoint x="1230" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_3_di" bpmnElement="Flow_P2_3">
+        <di:waypoint x="1330" y="950" />
+        <di:waypoint x="1360" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_4_di" bpmnElement="Flow_P2_4">
+        <di:waypoint x="1396" y="950" />
+        <di:waypoint x="1505" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_6_di" bpmnElement="Flow_P2_6">
+        <di:waypoint x="1775" y="950" />
+        <di:waypoint x="1922" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_5_di" bpmnElement="Flow_P2_5">
+        <di:waypoint x="1615" y="950" />
+        <di:waypoint x="1665" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_7_di" bpmnElement="Flow_P2_7">
+        <di:waypoint x="1958" y="950" />
+        <di:waypoint x="2392" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_8_di" bpmnElement="Flow_P2_8">
+        <di:waypoint x="2428" y="950" />
+        <di:waypoint x="2480" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_9_di" bpmnElement="Flow_P2_9">
+        <di:waypoint x="2580" y="950" />
+        <di:waypoint x="2642" y="950" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MsgFlow_1_di" bpmnElement="MsgFlow_1">
+        <di:waypoint x="1150" y="158" />
+        <di:waypoint x="1150" y="440" />
+        <di:waypoint x="1038" y="440" />
+        <di:waypoint x="1038" y="932" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1113" y="189" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MsgFlow_2_di" bpmnElement="MsgFlow_2">
+        <di:waypoint x="1378" y="932" />
+        <di:waypoint x="1378" y="835" />
+        <di:waypoint x="1200" y="835" />
+        <di:waypoint x="1200" y="738" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1342" y="883" width="72" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MsgFlow_3_di" bpmnElement="MsgFlow_3">
+        <di:waypoint x="1940" y="932" />
+        <di:waypoint x="1940" y="700" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1910" y="794" width="51" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MsgFlow_4_di" bpmnElement="MsgFlow_4">
+        <di:waypoint x="2410" y="708" />
+        <di:waypoint x="2410" y="932" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2386" y="810" width="78" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

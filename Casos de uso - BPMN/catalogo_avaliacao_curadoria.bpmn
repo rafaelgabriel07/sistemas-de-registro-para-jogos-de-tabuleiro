@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_CatalogoAvaliacao" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_Catalogo">
+    <bpmn:participant id="Participant_Sistema" name="Sistema de Registro para Jogos de Tabuleiro" processRef="Process_Catalogo" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Catalogo" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Catalogo">
+      <bpmn:lane id="Lane_Usuario" name="Usuário">
+        <bpmn:flowNodeRef>StartEvent_Inicio</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_BuscarJogo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_InclFiltros</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_FiltrarCategoria</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_JogoEncontrado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AcaoUsuario</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AdicionarWishlist</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Wishlist</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AdicionarColecao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParAvaliacao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DarNota</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ClassificarPesos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParAvaliacaoJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Comentario</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EscreverComentario</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ComentarioJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_FiltrarPesos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CadastrarCustomizado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_VisualizarPagina</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistema" name="Sistema (Aplicativo e Backend)">
+        <bpmn:flowNodeRef>Gateway_InclFiltrosJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ListarJogos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ContabilizarCustomizados</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ExibirListaCuradoria</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IncluirBase</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_CuradoriaAprovada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AtualizarMedias</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_AvaliacaoPublicada</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Administrador" name="Administrador">
+        <bpmn:flowNodeRef>Task_AnalisarCandidato</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AprovarJogo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Rejeitado</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_Inicio" name="Desejo de explorar ou avaliar jogo">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_BuscarJogo" name="Buscar jogo no catálogo">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:inclusiveGateway id="Gateway_InclFiltros" name="Aplicar filtros?" default="Flow_5">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:userTask id="Task_FiltrarCategoria" name="Filtrar por categoria e nome">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:inclusiveGateway id="Gateway_InclFiltrosJoin">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:serviceTask id="Task_ListarJogos" name="Listar jogos da base">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_JogoEncontrado" name="Jogo encontrado na base?" default="Flow_18">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_ContabilizarCustomizados" name="Contabilizar cadastros de candidatos">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_ExibirListaCuradoria" name="Exibir lista ordenada de candidatos">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_AnalisarCandidato" name="Analisar jogo candidato">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_AprovarJogo" name="Aprovar entrada na base?" default="Flow_15">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_IncluirBase" name="Incluir jogo na base pública">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_CuradoriaAprovada" name="Jogo disponível no catálogo">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gateway_AcaoUsuario" name="Ação desejada?" default="Flow_22">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_AdicionarWishlist" name="Adicionar jogo à lista de desejos">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_Wishlist" name="Lista de desejos atualizada">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_AdicionarColecao" name="Adicionar jogo à coleção pessoal">
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="Gateway_ParAvaliacao">
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Task_DarNota" name="Atribuir nota de 1 a 5">
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_ClassificarPesos" name="Classificar dificuldade, sorte, estratégia e lógica">
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:outgoing>Flow_27</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="Gateway_ParAvaliacaoJoin">
+      <bpmn:incoming>Flow_26</bpmn:incoming>
+      <bpmn:incoming>Flow_27</bpmn:incoming>
+      <bpmn:outgoing>Flow_28</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:exclusiveGateway id="Gateway_Comentario" name="Escrever comentário?" default="Flow_31">
+      <bpmn:incoming>Flow_28</bpmn:incoming>
+      <bpmn:outgoing>Flow_29</bpmn:outgoing>
+      <bpmn:outgoing>Flow_31</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_EscreverComentario" name="Escrever comentário (até 1000 caracteres)">
+      <bpmn:incoming>Flow_29</bpmn:incoming>
+      <bpmn:outgoing>Flow_30</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_ComentarioJoin">
+      <bpmn:incoming>Flow_30</bpmn:incoming>
+      <bpmn:incoming>Flow_31</bpmn:incoming>
+      <bpmn:outgoing>Flow_32</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_AtualizarMedias" name="Recalcular médias e publicar avaliação">
+      <bpmn:incoming>Flow_32</bpmn:incoming>
+      <bpmn:outgoing>Flow_33</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_AvaliacaoPublicada" name="Avaliação publicada na comunidade">
+      <bpmn:incoming>Flow_33</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_Inicio" targetRef="Task_BuscarJogo" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_BuscarJogo" targetRef="Gateway_InclFiltros" />
+    <bpmn:sequenceFlow id="Flow_3" name="Por categoria/nome" sourceRef="Gateway_InclFiltros" targetRef="Task_FiltrarCategoria" />
+    <bpmn:sequenceFlow id="Flow_4" name="Por dificuldade/pesos" sourceRef="Gateway_InclFiltros" targetRef="Task_FiltrarPesos" />
+    <bpmn:sequenceFlow id="Flow_5" name="Sem filtros" sourceRef="Gateway_InclFiltros" targetRef="Gateway_InclFiltrosJoin" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_FiltrarCategoria" targetRef="Gateway_InclFiltrosJoin" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_FiltrarPesos" targetRef="Gateway_InclFiltrosJoin" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Gateway_InclFiltrosJoin" targetRef="Task_ListarJogos" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_ListarJogos" targetRef="Gateway_JogoEncontrado" />
+    <bpmn:sequenceFlow id="Flow_10" name="Não" sourceRef="Gateway_JogoEncontrado" targetRef="Task_CadastrarCustomizado" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_CadastrarCustomizado" targetRef="Task_ContabilizarCustomizados" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_ContabilizarCustomizados" targetRef="Task_ExibirListaCuradoria" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_ExibirListaCuradoria" targetRef="Task_AnalisarCandidato" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_AnalisarCandidato" targetRef="Gateway_AprovarJogo" />
+    <bpmn:sequenceFlow id="Flow_15" name="Sim" sourceRef="Gateway_AprovarJogo" targetRef="Task_IncluirBase" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_IncluirBase" targetRef="EndEvent_CuradoriaAprovada" />
+    <bpmn:sequenceFlow id="Flow_17" name="Não" sourceRef="Gateway_AprovarJogo" targetRef="EndEvent_Rejeitado" />
+    <bpmn:sequenceFlow id="Flow_18" name="Sim" sourceRef="Gateway_JogoEncontrado" targetRef="Task_VisualizarPagina" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Task_VisualizarPagina" targetRef="Gateway_AcaoUsuario" />
+    <bpmn:sequenceFlow id="Flow_20" name="Lista de desejos" sourceRef="Gateway_AcaoUsuario" targetRef="Task_AdicionarWishlist" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Task_AdicionarWishlist" targetRef="EndEvent_Wishlist" />
+    <bpmn:sequenceFlow id="Flow_22" name="Coleção e avaliação" sourceRef="Gateway_AcaoUsuario" targetRef="Task_AdicionarColecao" />
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="Task_AdicionarColecao" targetRef="Gateway_ParAvaliacao" />
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="Gateway_ParAvaliacao" targetRef="Task_DarNota" />
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="Gateway_ParAvaliacao" targetRef="Task_ClassificarPesos" />
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="Task_DarNota" targetRef="Gateway_ParAvaliacaoJoin" />
+    <bpmn:sequenceFlow id="Flow_27" sourceRef="Task_ClassificarPesos" targetRef="Gateway_ParAvaliacaoJoin" />
+    <bpmn:sequenceFlow id="Flow_28" sourceRef="Gateway_ParAvaliacaoJoin" targetRef="Gateway_Comentario" />
+    <bpmn:sequenceFlow id="Flow_29" name="Sim" sourceRef="Gateway_Comentario" targetRef="Task_EscreverComentario" />
+    <bpmn:sequenceFlow id="Flow_30" sourceRef="Task_EscreverComentario" targetRef="Gateway_ComentarioJoin" />
+    <bpmn:sequenceFlow id="Flow_31" name="Não" sourceRef="Gateway_Comentario" targetRef="Gateway_ComentarioJoin" />
+    <bpmn:sequenceFlow id="Flow_32" sourceRef="Gateway_ComentarioJoin" targetRef="Task_AtualizarMedias" />
+    <bpmn:sequenceFlow id="Flow_33" sourceRef="Task_AtualizarMedias" targetRef="EndEvent_AvaliacaoPublicada" />
+    <bpmn:userTask id="Task_FiltrarPesos" name="Filtrar por dificuldade e pesos">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_CadastrarCustomizado" name="Cadastrar jogo customizado e categorias">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_VisualizarPagina" name="Visualizar página e avaliações do jogo">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_Rejeitado" name="Jogo mantido apenas como customizado">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Catalogo">
+    <bpmndi:BPMNPlane id="BPMNPlane_Catalogo" bpmnElement="Collaboration_Catalogo">
+      <bpmndi:BPMNShape id="Participant_Sistema_di" bpmnElement="Participant_Sistema" isHorizontal="true">
+        <dc:Bounds x="120" y="60" width="2020" height="780" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Administrador_di" bpmnElement="Lane_Administrador" isHorizontal="true">
+        <dc:Bounds x="150" y="620" width="1990" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistema_di" bpmnElement="Lane_Sistema" isHorizontal="true">
+        <dc:Bounds x="150" y="360" width="1990" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Usuario_di" bpmnElement="Lane_Usuario" isHorizontal="true">
+        <dc:Bounds x="150" y="60" width="1990" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Inicio_di" bpmnElement="StartEvent_Inicio">
+        <dc:Bounds x="180" y="197" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BuscarJogo_di" bpmnElement="Task_BuscarJogo">
+        <dc:Bounds x="260" y="175" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_InclFiltros_di" bpmnElement="Gateway_InclFiltros">
+        <dc:Bounds x="400" y="190" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="390" y="183" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FiltrarCategoria_di" bpmnElement="Task_FiltrarCategoria">
+        <dc:Bounds x="490" y="80" width="100" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_InclFiltrosJoin_di" bpmnElement="Gateway_InclFiltrosJoin">
+        <dc:Bounds x="630" y="465" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ListarJogos_di" bpmnElement="Task_ListarJogos">
+        <dc:Bounds x="720" y="450" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_JogoEncontrado_di" bpmnElement="Gateway_JogoEncontrado" isMarkerVisible="true">
+        <dc:Bounds x="860" y="190" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="844" y="152.5" width="82" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ContabilizarCustomizados_di" bpmnElement="Task_ContabilizarCustomizados">
+        <dc:Bounds x="960" y="385" width="100" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ExibirListaCuradoria_di" bpmnElement="Task_ExibirListaCuradoria">
+        <dc:Bounds x="1110" y="385" width="100" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AnalisarCandidato_di" bpmnElement="Task_AnalisarCandidato">
+        <dc:Bounds x="1110" y="690" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AprovarJogo_di" bpmnElement="Gateway_AprovarJogo" isMarkerVisible="true">
+        <dc:Bounds x="1260" y="705" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1246" y="755" width="79" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IncluirBase_di" bpmnElement="Task_IncluirBase">
+        <dc:Bounds x="1340" y="515" width="100" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_CuradoriaAprovada_di" bpmnElement="EndEvent_CuradoriaAprovada">
+        <dc:Bounds x="1490" y="534" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AcaoUsuario_di" bpmnElement="Gateway_AcaoUsuario" isMarkerVisible="true">
+        <dc:Bounds x="1110" y="190" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AdicionarWishlist_di" bpmnElement="Task_AdicionarWishlist">
+        <dc:Bounds x="1220" y="80" width="100" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Wishlist_di" bpmnElement="EndEvent_Wishlist">
+        <dc:Bounds x="1375" y="97" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AdicionarColecao_di" bpmnElement="Task_AdicionarColecao">
+        <dc:Bounds x="1220" y="180" width="100" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParAvaliacao_di" bpmnElement="Gateway_ParAvaliacao">
+        <dc:Bounds x="1360" y="190" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DarNota_di" bpmnElement="Task_DarNota">
+        <dc:Bounds x="1450" y="130" width="100" height="65" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ClassificarPesos_di" bpmnElement="Task_ClassificarPesos">
+        <dc:Bounds x="1450" y="230" width="100" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParAvaliacaoJoin_di" bpmnElement="Gateway_ParAvaliacaoJoin">
+        <dc:Bounds x="1590" y="190" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Comentario_di" bpmnElement="Gateway_Comentario" isMarkerVisible="true">
+        <dc:Bounds x="1675" y="190" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EscreverComentario_di" bpmnElement="Task_EscreverComentario">
+        <dc:Bounds x="1760" y="125" width="100" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ComentarioJoin_di" bpmnElement="Gateway_ComentarioJoin" isMarkerVisible="true">
+        <dc:Bounds x="1895" y="190" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AtualizarMedias_di" bpmnElement="Task_AtualizarMedias">
+        <dc:Bounds x="1870" y="450" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_AvaliacaoPublicada_di" bpmnElement="EndEvent_AvaliacaoPublicada">
+        <dc:Bounds x="2030" y="472" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_FiltrarPesos_di" bpmnElement="Task_FiltrarPesos">
+        <dc:Bounds x="530" y="180" width="100" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CadastrarCustomizado_di" bpmnElement="Task_CadastrarCustomizado">
+        <dc:Bounds x="960" y="275" width="100" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VisualizarPagina_di" bpmnElement="Task_VisualizarPagina">
+        <dc:Bounds x="960" y="175" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Rejeitado_di" bpmnElement="EndEvent_Rejeitado">
+        <dc:Bounds x="1490" y="712" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1475" y="748" width="67" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="216" y="215" />
+        <di:waypoint x="260" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="360" y="215" />
+        <di:waypoint x="400" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="425" y="190" />
+        <di:waypoint x="425" y="115" />
+        <di:waypoint x="490" y="115" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="387" y="86" width="76" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="450" y="215" />
+        <di:waypoint x="530" y="215" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="440" y="216" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="425" y="240" />
+        <di:waypoint x="425" y="490" />
+        <di:waypoint x="630" y="490" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="399" y="265" width="52" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="590" y="115" />
+        <di:waypoint x="655" y="115" />
+        <di:waypoint x="655" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="630" y="215" />
+        <di:waypoint x="655" y="215" />
+        <di:waypoint x="655" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="680" y="490" />
+        <di:waypoint x="720" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <di:waypoint x="820" y="490" />
+        <di:waypoint x="840" y="490" />
+        <di:waypoint x="840" y="215" />
+        <di:waypoint x="860" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="885" y="240" />
+        <di:waypoint x="885" y="310" />
+        <di:waypoint x="960" y="310" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="858" y="270" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1010" y="345" />
+        <di:waypoint x="1010" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="1060" y="422" />
+        <di:waypoint x="1110" y="422" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="1160" y="460" />
+        <di:waypoint x="1160" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="1210" y="730" />
+        <di:waypoint x="1260" y="730" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="1285" y="705" />
+        <di:waypoint x="1285" y="552" />
+        <di:waypoint x="1340" y="552" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <di:waypoint x="1440" y="552" />
+        <di:waypoint x="1490" y="552" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <di:waypoint x="1310" y="730" />
+        <di:waypoint x="1490" y="730" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1319" y="709" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <di:waypoint x="910" y="215" />
+        <di:waypoint x="960" y="215" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="926" y="190" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <di:waypoint x="1060" y="215" />
+        <di:waypoint x="1110" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <di:waypoint x="1135" y="190" />
+        <di:waypoint x="1135" y="115" />
+        <di:waypoint x="1220" y="115" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <di:waypoint x="1320" y="115" />
+        <di:waypoint x="1375" y="115" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22">
+        <di:waypoint x="1160" y="215" />
+        <di:waypoint x="1220" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23">
+        <di:waypoint x="1320" y="215" />
+        <di:waypoint x="1360" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24">
+        <di:waypoint x="1385" y="190" />
+        <di:waypoint x="1385" y="162" />
+        <di:waypoint x="1450" y="162" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_25_di" bpmnElement="Flow_25">
+        <di:waypoint x="1385" y="240" />
+        <di:waypoint x="1385" y="265" />
+        <di:waypoint x="1450" y="265" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_26_di" bpmnElement="Flow_26">
+        <di:waypoint x="1550" y="162" />
+        <di:waypoint x="1615" y="162" />
+        <di:waypoint x="1615" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_27_di" bpmnElement="Flow_27">
+        <di:waypoint x="1550" y="265" />
+        <di:waypoint x="1615" y="265" />
+        <di:waypoint x="1615" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_28_di" bpmnElement="Flow_28">
+        <di:waypoint x="1640" y="215" />
+        <di:waypoint x="1675" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_29_di" bpmnElement="Flow_29">
+        <di:waypoint x="1700" y="190" />
+        <di:waypoint x="1700" y="160" />
+        <di:waypoint x="1760" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_30_di" bpmnElement="Flow_30">
+        <di:waypoint x="1860" y="160" />
+        <di:waypoint x="1920" y="160" />
+        <di:waypoint x="1920" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_31_di" bpmnElement="Flow_31">
+        <di:waypoint x="1725" y="215" />
+        <di:waypoint x="1895" y="215" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1749" y="223" width="21" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_32_di" bpmnElement="Flow_32">
+        <di:waypoint x="1920" y="240" />
+        <di:waypoint x="1920" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_33_di" bpmnElement="Flow_33">
+        <di:waypoint x="1970" y="490" />
+        <di:waypoint x="2030" y="490" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
